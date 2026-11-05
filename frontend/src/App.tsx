@@ -74,8 +74,7 @@ const handleRequestIdentity = async () => {
 
   return (
     <div style={{ fontFamily: 'system-ui, sans-serif', maxWidth: 700, margin: '40px auto', padding: 24, border: '1px solid #e0e0e0', borderRadius: 8 }}>
-      <h2>Poste Soignant : Identification Patient EUDI</h2>
-      <p style={{ color: '#555' }}>Démonstrateur d'acquisition d'identité décentralisée sans saisie manuelle</p>
+      <h2>Identification Patient EUDI</h2>
 
       <button
         onClick={handleRequestIdentity}

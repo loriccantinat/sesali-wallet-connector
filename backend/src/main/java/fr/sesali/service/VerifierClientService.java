@@ -7,6 +7,7 @@ import org.springframework.web.client.RestClient;
 
 import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
 //ce service permet la communication avec l'instance de Kereval pour 
 //initier une demande de présentation PID et récupérer le statut de la transaction.
@@ -21,22 +22,23 @@ public class VerifierClientService {
                 .build();
     }
 
-    //initie une demande de présentation PID auprès de l'instance de Kereval
+    //initie une demande de présentation PID auprès de l'instance de Kereval (via le format DCQL)
     public Map<String, Object> initPresentationRequest() {
+        String nonce = UUID.randomUUID().toString();
+
         Map<String, Object> requestBody = Map.of(
-                "type", "vp_token",
-                "presentation_definition", Map.of(
-                        "id", "pid-presentation-request",
-                        "input_descriptors", List.of(
+                "request_uri_method", "get",
+                "nonce", nonce,
+                "dcql_query", Map.of(
+                        "credentials", List.of(
                                 Map.of(
-                                        "id", "eu.europa.ec.eudi.pid.1",
-                                        "format", Map.of("mso_mdoc", Map.of("alg", List.of("ES256"))),
-                                        "constraints", Map.of(
-                                                "fields", List.of(
-                                                        Map.of("path", List.of("$.eu.europa.ec.eudi.pid.1.family_name")), //nom
-                                                        Map.of("path", List.of("$.eu.europa.ec.eudi.pid.1.given_name")), //prénom
-                                                        Map.of("path", List.of("$.eu.europa.ec.eudi.pid.1.birth_date")) //date de naissance
-                                                )
+                                        "id", "query_0",
+                                        "format", "mso_mdoc",
+                                        "meta", Map.of("doctype_value", "eu.europa.ec.eudi.pid.1"),
+                                        "claims", List.of(
+                                                Map.of("path", List.of("eu.europa.ec.eudi.pid.1", "family_name"), "intent_to_retain", false),
+                                                Map.of("path", List.of("eu.europa.ec.eudi.pid.1", "given_name"), "intent_to_retain", false),
+                                                Map.of("path", List.of("eu.europa.ec.eudi.pid.1", "birth_date"), "intent_to_retain", false)
                                         )
                                 )
                         )
