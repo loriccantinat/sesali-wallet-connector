@@ -5,3 +5,7 @@ server:
 verifier:
   backend:
     base-url: "https://wallet.kereval.cloud/verifiers/v1/api"
+
+sesali:
+  backend:
+    base-url: "https://sesali.fr"
