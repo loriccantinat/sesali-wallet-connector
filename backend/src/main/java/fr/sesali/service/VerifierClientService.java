@@ -23,11 +23,13 @@ public class VerifierClientService {
     private static final ParameterizedTypeReference<Map<String, Object>> MAP_TYPE = new ParameterizedTypeReference<>() {};
 
     private final RestClient restClient;
+    private final MdocParserService mdocParserService;
 
-    public VerifierClientService(@Value("${verifier.backend.base-url}") String baseUrl) {
+    public VerifierClientService(@Value("${verifier.backend.base-url}") String baseUrl, MdocParserService mdocParserService) {
         this.restClient = RestClient.builder()
                 .baseUrl(baseUrl)
                 .build();
+        this.mdocParserService = mdocParserService;
     }
 
     //initie une demande de présentation PID auprès de l'instance de Kereval (via le format DCQL)
@@ -76,6 +78,9 @@ public class VerifierClientService {
 
             Map<String, Object> result = new HashMap<>(response);
             result.putIfAbsent("status", "COMPLETED");
+            if (result.containsKey("vp_token")) {
+                result.put("claims", mdocParserService.extractClaims(result));
+                }
             return result;
 
         } catch (HttpClientErrorException.BadRequest e) {

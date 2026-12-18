@@ -30,13 +30,17 @@ const handleRequestIdentity = async () => {
 
       const id = data.transaction_id || data.presentation_id;
       
-      // Sécurisation TypeScript pour encodeURIComponent
-      let uri = data.request_uri || '';
-      if (!uri && data.client_id && data.request_uri) {
-        uri = `openid4vp://?client_id=${encodeURIComponent(data.client_id)}&request_uri=${encodeURIComponent(data.request_uri)}`;
-      } else if (!uri) {
-        uri = JSON.stringify(data);
+      const params = new URLSearchParams();
+      if (data.client_id) {
+        params.set('client_id', data.client_id);
       }
+      if (data.request_uri) {
+        params.set('request_uri', data.request_uri);
+      }
+
+      const uri = data.request_uri
+        ? `eudi-openid4vp://?${params.toString()}`
+        : JSON.stringify(data);
 
       if (id) {
         setTransactionId(id);
@@ -62,6 +66,9 @@ const handleRequestIdentity = async () => {
         if (data && (data.status === 'SUBMITTED' || data.status === 'COMPLETED' || data.presentation_submission)) {
           setStatus('COMPLETED');
           setExtractedData(data);
+          clearInterval(interval);
+        } else if (data && data.status === 'EXPIRED') {
+          setStatus('EXPIRED');
           clearInterval(interval);
         }
       } catch (err) {
